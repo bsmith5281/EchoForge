@@ -1,0 +1,22 @@
+Event BeginPlay
+├── Enable Input (Player Controller)
+└── Set Grid Snap (Vector: 100,100,100 units)
+
+Event Tick (Branch: IsPlacing?)
+├── Line Trace by Channel (Camera → Mouse Pos, Channel: Building)
+│   ├── Hit → Get Hit Location → Snap to Grid (Floor/Mod 100)
+│   │   └── Spawn Actor (BP_BuildingPiece) @ Snapped Loc + Preview Mesh (Translucent)
+│   └── No Hit → Hide Preview
+
+InputAction Place (Pressed)
+├── Line Trace → Valid Surface?
+│   ├── Yes → Spawn Actor (Static Mesh: Wall/etc., Collision: BlockAll)
+│   │   ├── Attach to Actor (Snap Parent)
+│   │   └── Add to Placement Array (Game State)
+│   └── No → Play Niagara (Invalid Feedback)
+
+InputAction Rotate (Pressed) → Add Actor Local Rotation (Yaw 90°)
+
+InputAction Demolish (Pressed) → Line Trace → Destroy Hit Building Piece
+
+Event End Play → Clear Preview

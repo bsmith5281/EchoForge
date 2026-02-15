@@ -1,0 +1,3 @@
+curl -X POST http://127.0.0.1:5000/simulate ^
+  -H "Content-Type: application/json" ^
+  -d "{\"legion_a\":[{\"name\":\"Tankor\",\"hp\":155,\"atk\":13,\"spd\":4,\"special\":\"shield\"},{\"name\":\"DPSor\",\"hp\":78,\"atk\":49,\"spd\":11,\"special\":\"fire\"}],\"legion_b\":[{\"name\":\"Swarmie\",\"hp\":130,\"atk\":27,\"spd\":15,\"special\":\"swarm\"},{\"name\":\"Healer\",\"hp\":160,\"atk\":8,\"spd\":7,\"special\":\"heal\"}],\"runs\":50}"

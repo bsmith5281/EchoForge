@@ -1,0 +1,89 @@
+https://www.perplexity.ai/search/given-the-recent-downfall-of-a-avNqycrJTreeFoBPkxFUFQ
+EchoForge MVP layout: Fastest path to a working MVP is to freeze what you have (Python sim + API), layer minimal structure on top, and launch a small downloadable PC build on itch.io first, with a Steam page only as a “coming later” wishlist funnel.
+
+Development steps (minimal but complete)
+Lock the core loop
+
+Keep current battle engine + stun + 2 legions as your v0 meta.
+
+Add 2–3 more preset legions via a simple UNIT_PRESETS dict in echo_battle.py (Tank/DPS core, Swarm/Heal core, Control core).
+
+Expose them via the API: send {"preset_a": "meta1", "preset_b": "meta2"} instead of raw stats.
+
+Very simple client
+
+Short term, skip UE5 for MVP; use a tiny Python/HTML client:
+
+Option A: Python + textual / rich TUI that:
+
+Lets you pick Legion A/B from a menu.
+
+Calls /simulate with runs=100 or 1000.
+
+Shows win rate and a few log lines.
+
+Option B: Minimal web UI (Flask or FastAPI + HTML) doing the same.
+
+This keeps everything in one language and repo so you don’t stall on engine tooling.
+
+Packaging
+
+Use pyinstaller or nuitka to build a single Windows executable for:
+
+Server + client in one process (no “install this dependency” friction).
+
+Bundle assets (a logo, simple backgrounds) so it feels like a product, not a script.
+
+Launch platform
+
+Put the build on itch.io first: low friction, great for prototypes.
+​
+
+Create:
+
+A cover image, 3 screenshots, and a short trailer/GIF of battles auto‑running.
+​
+
+A clear description: “EchoForge: Legion Simulator – early prototype of a strategic MMO auto‑battler.”
+
+Enable optional donations instead of a fixed price to avoid pressure.
+
+Marketing scope
+
+Keep it tiny: a devlog on itch.io, 1–2 Reddit posts in appropriate gamedev/strategy subreddits, and a short X/Twitter thread.
+
+Don’t promise features or big MMO ambitions yet; frame it honestly as a combat sandbox prototype.
+
+Why skip UE5 for the MVP
+UE5 adds install size, build complexity, and new bugs without adding new design information right now.
+
+Your differentiator is the legion meta + simulation; that’s already working in Python.
+
+A clean, fast sim that people can download and run is enough to validate:
+
+“Is the combat loop interesting?”
+
+“Do people enjoy tweaking legions and chasing win rate edges?”
+
+UE5 comes after you’ve proven the combat is fun and worth visualizing in 3D.
+
+Concrete next actions (today → MVP)
+Add UNIT_PRESETS and a small “choose preset” API route.
+
+Build a single‑file Python client (simple text UI) that:
+
+Lets you select two presets.
+
+Calls /simulate with runs=1000.
+
+Displays win rate and a sample log.
+
+Package with PyInstaller.
+
+Draft itch.io page and upload the build + screenshots.
+
+If you want, next message I can:
+
+Write the exact UNIT_PRESETS code and preset‑selection route for the API, and
+
+Provide a minimal Python client script that hits /simulate and prints results—your first “player‑facing” executable.
