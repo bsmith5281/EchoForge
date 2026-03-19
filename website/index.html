@@ -81,6 +81,48 @@
             </div>
         </div>
     </section>
+    
+    <!-- Battle Simulator -->
+    <section id="simulator" class="simulator">
+        <div class="container">
+            <h2>Battle Simulator</h2>
+            <p class="subtitle">Test legions against each other instantly</p>
+            <div class="simulator-wrapper">
+                <div class="legion-builder">
+                    <h3>Legion A</h3>
+                    <select id="legion-a-preset">
+                        <option value="tank_dps">Tankor + DPSor</option>
+                        <option value="swarm_heal">Swarmie + Healer</option>
+                        <option value="breaker_heavy">Breaker + Heavy</option>
+                        <option value="speed_squish">Speedy + Glass</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="legion-a-preview" class="unit-preview"></div>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="legion-builder">
+                    <h3>Legion B</h3>
+                    <select id="legion-b-preset">
+                        <option value="tank_dps">Tankor + DPSor</option>
+                        <option value="swarm_heal" selected>Swarmie + Healer</option>
+                        <option value="breaker_heavy">Breaker + Heavy</option>
+                        <option value="speed_squish">Speedy + Glass</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <div id="legion-b-preview" class="unit-preview"></div>
+                </div>
+            </div>
+            <div class="simulator-controls">
+                <label>Battles: <input type="number" id="battle-runs" value="1" min="1" max="1000"></label>
+                <button id="simulate-btn" class="btn btn-primary">Run Battle</button>
+                <button id="balance-btn" class="btn btn-secondary">Balance Test (100)</button>
+            </div>
+            <div id="results" class="results">
+                <div id="results-output"></div>
+                <div id="log-output" class="battle-log"></div>
+            </div>
+        </div>
+    </section>
 
     <!-- About -->
     <section id="about" class="about">
@@ -97,5 +139,57 @@
             <p>&copy; 2026 EchoForge. Early prototype. Made with ❤️.</p>
         </div>
     </footer>
+    <script>
+    // Preset legion data
+    const presets = {
+        tank_dps: [{name:'Tankor',hp:155,atk:13,spd:4,special:'shield'},{name:'DPSor',hp:78,atk:49,spd:11,special:'fire'}],
+        swarm_heal: [{name:'Swarmie',hp:130,atk:27,spd:15,special:'swarm'},{name:'Healer',hp:160,atk:8,spd:7,special:'heal'}],
+        breaker_heavy: [{name:'Breaker',hp:120,atk:22,spd:8,special:'stun'},{name:'Heavy',hp:180,atk:35,spd:3,special:'shield'}],
+        speed_squish: [{name:'Speedy',hp:60,atk:55,spd:20,special:'fire'},{name:'Glass',hp:50,atk:60,spd:18,special:null}]
+    };
+
+    function formatUnit(u) { return `${u.name} (${u.hp}/${u.atk}/${u.spd}) ${u.special||''}`; }
+    function renderPreview(elId, presetKey) {
+        const el = document.getElementById(elId);
+        const units = presets[presetKey];
+        if (!units) { el.innerHTML = ''; return; }
+        el.innerHTML = units.map(u => `<div class="unit-chip">${formatUnit(u)}</div>`).join('');
+    }
+    function runBattle(runs=1) {
+        const legionA = document.getElementById('legion-a-preset').value;
+        const legionB = document.getElementById('legion-b-preset').value;
+        const resultsEl = document.getElementById('results-output');
+        const logEl = document.getElementById('log-output');
+        resultsEl.innerHTML = `<div class="loading">Running ${runs} battle(s)...</div>`;
+        logEl.innerHTML = '';
+        fetch('/api/simulate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                legion_a: presets[legionA],
+                legion_b: presets[legionB],
+                runs: runs
+            })
+        }).then(r => r.json()).then(data => {
+            const winnerText = data.wins1 > data.wins2 ? presets[legionA][0].name : presets[legionB][0].name;
+            resultsEl.innerHTML = `<div class="winner-banner">Winner: ${winnerText} (${data.wins1}-${data.wins2})</div>
+                <div class="stats">Legion A: ${data.wins1} wins | Legion B: ${data.wins2} wins | Total: ${data.runs}</div>`;
+            if (data.sample_log && data.sample_log.length > 0) {
+                logEl.innerHTML = `<h4>Battle Log (first run):</h4>` + data.sample_log.map(l => `<div class="log-line">${l}</div>`).join('');
+            }
+        }).catch(err => {
+            resultsEl.innerHTML = `<div class="error">Error: ${err.message}. Make sure the server is running.</div>`;
+        });
+    }
+    document.getElementById('simulate-btn').addEventListener('click', () => runBattle(document.getElementById('battle-runs').value));
+    document.getElementById('balance-btn').addEventListener('click', () => runBattle(100));
+    document.getElementById('legion-a-preset').addEventListener('change', (e) => renderPreview('legion-a-preview', e.target.value));
+    document.getElementById('legion-b-preset').addEventListener('change', (e) => renderPreview('legion-b-preview', e.target.value));
+    // Initial render
+    renderPreview('legion-a-preview', 'tank_dps');
+    renderPreview('legion-b-preview', 'swarm_heal');
+    </script>
+
+
 </body>
 </html>
