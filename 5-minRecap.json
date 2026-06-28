@@ -1,0 +1,41 @@
+{
+  "player_id": "player_smith_01",
+  "recap_timestamp": 1782612000,
+  "world_node_id": "node_northwatch_delta",
+  "summary": {
+    "duration_minutes": 5,
+    "actions_executed": ["patrolling", "pve_skirmish"],
+    "resources_gained": { "gold": 120, "magical_essence": 15 }
+  },
+  "unit_updates": [
+    {
+      "unit_id": "unit_orc_brawler_004",
+      "name": "Mogok",
+      "is_lord": false,
+      "previous_state": { "class": "Brawler", "tier": 1, "experience": 480 },
+      "current_state": { "class": "Berserker", "tier": 2, "experience": 30 },
+      "evolution_triggered": true,
+      "evolution_details": {
+        "mutation_type": "Class_Evolve",
+        "absorbed_tags": ["Orc", "Brawler"],
+        "unlocked_passives": ["Frenzy_Passive"]
+      }
+    },
+    {
+      "unit_id": "player_lord_01",
+      "name": "Lord Bennett",
+      "is_lord": true,
+      "previous_state": { "class": "Warlord", "tier": 3, "experience": 2450 },
+      "current_state": { "class": "Warlord", "tier": 3, "experience": 2550 },
+      "evolution_triggered": false,
+      "xp_gained_from_recruits": 100
+    }
+  ],
+  "notable_events": [
+    {
+      "timestamp": 1782611820,
+      "event_type": "combat_victory",
+      "narrative": "Squad Patrol intercepted an ambient wild threat near the Vale. Mogok reached max tier experience and evolved into an Orc Berserker."
+    }
+  ]
+}
